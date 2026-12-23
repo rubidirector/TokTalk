@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>TokTalk 발표 준비</title>
+<style>body{margin:0;background:#faf9f5;color:#2b2c2f;font:17px/1.65 "Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;word-break:keep-all}main{max-width:480px;margin:auto;padding:48px 22px}h1{font-size:25px;margin:0 0 10px}p{margin:8px 0}.b{background:#fbf7e4;border:1px solid #e6dfbf;border-radius:8px;padding:14px 16px;margin:18px 0}button{display:block;width:100%;margin-top:12px;padding:16px;border:0;border-radius:8px;font:inherit;font-weight:700;background:#2b2c2f;color:#fff;cursor:pointer}.s{background:#e7e9ea;color:#2b2c2f}small{display:block;font-weight:400;opacity:.8}a{color:inherit}</style></head>
+<body><main><h1>발표 준비</h1><p>오늘의 퀴즈를 푼 상태로 만들고, 수집함에 이 단어를 넣어요.</p><p><b id="w"></b></p><div class="b" id="st" role="status"></div>
+<button id="add">지금 수집함에 더하기</button><button id="new" class="s">시험하던 것 지우고 새로 넣기<small>모은 단어, 신고 목록, 메시지가 지워져요</small></button></main>
+<script>
+const WORDS=['사랑해','보고싶어','배고파','집','가고싶다','좋아해','서울여대'];
+const BASE=[['나','대명사'],['너','대명사'],['내','대명사'],['은','조사'],['는','조사'],['이','조사'],['가','조사'],['을','조사'],['를','조사'],['의','조사'],['에게','조사'],['도','조사'],['같은','형용사']].map(([t,k])=>({t,k,b:1}));
+const $=i=>document.getElementById(i),read=()=>{try{return JSON.parse(localStorage.getItem('jeomtok2')||'null')}catch(e){return null}};
+const o=read();$('w').textContent=WORDS.join(', ');
+$('st').innerHTML=o&&o.uid?'✅ 앱에 로그인한 적이 있어요. 누르면 <b>내 계정에도</b> 저장돼요.':'⚠️ 아직 로그인하지 않았어요. 계정에 저장하려면 <a href="/">앱</a>의 설정에서 먼저 로그인한 뒤 이 페이지를 다시 여세요.';
+function go(clean){const d=read()||{},t=new Date,day=t.getFullYear()+'-'+(t.getMonth()+1)+'-'+t.getDate();
+ let D=clean?{uid:d.uid,wish:d.wish||0,qw:d.qw,snap:d.snap,pics:d.pics}:d;D.v2=1;D.mode='free';D.tour=1;D.qz=day;
+ const old=(D.col||BASE).filter(x=>!WORDS.includes(x.t)),had=t=>(D.col||[]).find(x=>x.t==t);
+ D.col=[...WORDS.map(t=>({...(had(t)||{}),t,k:'단어'})),...old];D.at=Date.now();
+ localStorage.setItem('jeomtok2',JSON.stringify(D));location.replace('/')}
+$('add').onclick=()=>go(0);$('new').onclick=()=>{const b=$('new');if(!b.dataset.y){b.dataset.y=1;b.textContent='한 번 더 누르면 지우고 새로 넣어요';return}go(1)};
+</script></body></html>
