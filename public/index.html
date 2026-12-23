@@ -87,7 +87,12 @@ nav{left:calc(var(--side) + 4px);right:calc(var(--side) + 4px)}#gear{right:calc(
 .ph{border-radius:0 0 8px 8px;overflow:hidden}.ph:not(.zm){height:min(50vh,400px);max-height:none}.ph img{object-fit:contain}.ph+.sh{margin-top:0!important;border-radius:0;background:none;padding-top:20px}
 dialog{margin:auto;border-radius:10px;max-height:calc(100dvh - 40px)}
 }
+
+/* 글자 위 커서와 드래그 선택을 막는다. 적는 칸만 예외 */
+body,dialog{-webkit-user-select:none;user-select:none;cursor:default;caret-color:transparent}input:not([type=checkbox]):not([type=range]):not([type=file]),textarea{-webkit-user-select:text;user-select:text;cursor:text;caret-color:auto}
+/* 사진 자르기: 모서리 둘레까지 손가락이 잡히는 자리 */
+.crx{margin:-4px -18px -14px!important;padding:14px 18px;touch-action:none;position:relative;z-index:1}#crb i::after{width:30px;height:30px}#crb [data-k=tl]::after{border-width:6px 0 0 6px}#crb [data-k=tr]::after{border-width:6px 6px 0 0}#crb [data-k=bl]::after{border-width:0 0 6px 6px}#crb [data-k=br]::after{border-width:0 6px 6px 0}#crb [data-k=tl],#crb [data-k=br]{cursor:nwse-resize}#crb [data-k=tr],#crb [data-k=bl]{cursor:nesw-resize}
 </style>
 <div id="app"><button id="gear" data-a="gear" aria-label="설정"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.100"/><path d="M10.300 3h3.400l.5 2.500 1.900.8 2.100-1.450 2.400 2.400-1.450 2.100.8 1.900 2.500.5v3.400l-2.500.5-.8 1.900 1.450 2.100-2.400 2.400-2.100-1.450-1.900.8-.5 2.500h-3.400l-.5-2.500-1.900-.8-2.100 1.450-2.400-2.400 1.450-2.100-.8-1.900-2.500-.5v-3.400l2.500-.5.8-1.900-1.450-2.100 2.400-2.400 2.100 1.450 1.900-.8z" transform="translate(12 12) scale(.88) translate(-12.200 -13.200)"/></svg></button><nav id="nav" aria-label="메뉴"></nav><div id="sheet"><main id="view"></main></div></div><label class="hap" id="hap" aria-hidden="true"><input type="checkbox" switch tabindex="-1"></label><div id="tour" role="dialog" aria-modal="true" aria-label="사용 방법" hidden><div id="thole"></div><div id="tcard" tabindex="-1" style="outline:0"></div></div><div id="op"></div><script src="./op.js"></script><dialog id="dlg"></dialog><div id="toast" role="status" hidden></div>
-<script src="./app.js?v=23"></script><script type="module" src="./cloud.js"></script>
+<script src="./app.js?v=25"></script><script type="module" src="./cloud.js"></script>
 </body></html>
