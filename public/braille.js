@@ -40,13 +40,13 @@ function diff(a, b) {
 }
 
 // 점 번호 -> 한글. 규정에 맞는 글자로 풀리지 않으면 가장 비슷한 낱말을 '추측'으로 알려준다.
-export function decode(cells, words = WORDS) {
+export function decode(cells, words = WORDS, limit = 0.25) {
   let text = dec(cells);
   const list = words.map((w) => ({ w, d: diff(cells, enc(w)) / enc(w).reduce((s, b) => s + pop(b), 0) })).sort((x, y) => x.d - y.d);
   if (list[0].d === 0) return { cells, text: list[0].w, sure: true };
   const t = turn(cells), up = words.find((w) => diff(t, enc(w)) === 0); // 거꾸로 찍은 사진
   if (up) return { cells: t, text: up, sure: true };
-  const near = list[0].d <= 0.25 && list[1].d - list[0].d > 0.05;
+  const near = list[0].d <= limit && list[1].d - list[0].d > 0.05;
   if (near) return { cells: enc(list[0].w), text: list[0].w, sure: false };
   return { cells, text: text.includes("?") ? "" : text, sure: false };
 }
