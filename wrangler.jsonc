@@ -1,0 +1,18 @@
+{
+  // Cloudflare에서 만드는 프로젝트 이름도 toktalk 으로 똑같이 맞춘다.
+  "name": "toktalk",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "keep_vars": true,
+  "assets": { "directory": "./public/", "binding": "ASSETS" },
+  "ratelimits": [
+    { "name": "LIMITER", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } }
+  ],
+  "vars": {
+    "AI_MODEL": "claude-sonnet-5-6",
+    // Firebase 프로젝트 ID (비밀 아님)
+    "FIREBASE_PROJECT_ID": "",
+    // "true"로 바꾸면 로그인한 사람만 사진 읽기를 쓸 수 있다.
+    "REQUIRE_LOGIN": "false"
+  }
+}
