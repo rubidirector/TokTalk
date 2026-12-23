@@ -16,7 +16,7 @@ const json = (data, status = 200) =>
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-        if (/^\/__\/(auth|firebase)\//.test(url.pathname)) {
+    if (/^\/__\/(auth|firebase)\//.test(url.pathname)) {
       return fetch(new Request("https://toktalk-90238.firebaseapp.com" + url.pathname + url.search, request));
     }
     if (url.pathname === "/api/health") {
@@ -51,31 +51,9 @@ async function readBraille(request, env, url) {
 
   // 사진은 저장하지 않는다. AI에게 보낸 뒤 버린다.
   try {
-    const r = await fetch("https://api.anthropic.com/v1/messages", {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        "x-api-key": env.AI_API_KEY,
-        "anthropic-version": "2023-06-01",
-      },
-      body: JSON.stringify({
-        model: env.AI_MODEL,
-        max_tokens: 2000,
-        messages: [{
-          role: "user",
-          content: [
-            { type: "image", source: { type: "base64", media_type: type, data: toBase64(bytes) } },
-            { type: "text", text: PROMPT },
-          ],
-        }],
-      }),
-    });
-    if (!r.ok) {
-      console.error("AI 응답 오류", r.status);
-      return json({ error: "AI가 응답하지 않았어요.", status: r.status }, 502);
-    }
-    const data = await r.json();
-    const text = (data.content || []).filter((c) => c.type === "text").map((c) => c.text).join("");
+    const r = await askGemini(env, type, toBase64(bytes));
+    if (!r.ok) return json({ error: r.error }, 502);
+    const text = r.text;
     const out = JSON.parse(text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1));
     return json({
       found: out.found === true,
@@ -87,6 +65,34 @@ async function readBraille(request, env, url) {
     console.error("읽기 실패", e.message);
     return json({ error: "점자를 읽지 못했어요. 다시 찍어 주세요." }, 502);
   }
+}
+
+// 앞에서부터 차례로 시도한다. 무료 횟수가 끝났거나 쓸 수 없는 모델이면 다음 모델로 넘어간다.
+const MODELS = ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"];
+
+async function askGemini(env, type, data) {
+  let error = "AI가 응답하지 않았어요. 잠시 후 다시 찍어 주세요.";
+  for (const model of MODELS) {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-goog-api-key": env.AI_API_KEY.trim() },
+      body: JSON.stringify({
+        contents: [{ role: "user", parts: [{ inline_data: { mime_type: type, data } }, { text: PROMPT }] }],
+        generationConfig: { responseMimeType: "application/json" },
+      }),
+    });
+    if (r.ok) {
+      const parts = (await r.json()).candidates?.[0]?.content?.parts || [];
+      const text = parts.filter((p) => !p.thought).map((p) => p.text || "").join("");
+      if (text) return { ok: true, text };
+      continue;
+    }
+    const why = await r.text();
+    console.error("Gemini 오류", model, r.status);
+    if (r.status === 401 || /API_KEY_INVALID|API key not valid/i.test(why)) return { ok: false, error: "AI 키가 맞지 않아요. 키를 다시 확인해 주세요." };
+    if (r.status === 429) error = "오늘 쓸 수 있는 횟수를 다 썼거나 너무 빨라요. 잠시 후 다시 찍어 주세요.";
+  }
+  return { ok: false, error };
 }
 
 function toBase64(bytes) {
