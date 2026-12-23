@@ -19,7 +19,7 @@
 <body>
 <main>
   <h1>TokTalk</h1>
-  <p>연결 확인 화면 2 (앱을 만들면 이 파일을 바꾸세요)</p>
+  <p>연결 확인 화면 3 (앱을 만들면 이 파일을 바꾸세요)</p>
   <ul>
     <li id="s3">Firebase: 확인 중</li>
   </ul>
@@ -30,10 +30,11 @@
 </main>
 <script type="module">
 import { initFirebase, isConfigured, login, logout } from "./firebase.js";
-import { readBraille } from "./braille.js";
+import { readBraille, warmUp } from "./braille.js";
 const $ = (id) => document.getElementById(id);
 const say = (t) => ($("out").textContent = t);
 
+warmUp();
 let user = null;
 if (!isConfigured) $("s3").textContent = "⬜ firebase-config.js를 채워 주세요";
 else initFirebase((u) => {
@@ -57,11 +58,15 @@ $("photo").onchange = async (ev) => {
   const file = ev.target.files[0];
   ev.target.value = "";
   if (!file) return;
+  const t0 = Date.now();
   say("읽는 중...");
+  const tick = setInterval(() => say(`읽는 중... ${Math.round((Date.now() - t0) / 1000)}초`), 1000);
   try {
     const d = await readBraille(file);
     say(d.found ? `${d.cells}\n${d.text}${d.confident ? "" : " (확실하지 않아요)"}` : "점자를 찾지 못했어요.");
+    $("out").textContent += `\n${d.seconds}초, ${d.model}`;
   } catch (e) { say(e.message); }
+  finally { clearInterval(tick); }
 };
 </script>
 </body>

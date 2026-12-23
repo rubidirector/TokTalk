@@ -1,6 +1,6 @@
 // 점자 사진 읽기. 로그인 없이 쓸 수 있다.
 // 사용법: import { readBraille } from "./braille.js";
-//        const r = await readBraille(사진파일);  // { found, cells, text, confident }
+//        const r = await readBraille(사진파일);  // { found, cells, text, confident, model, seconds }
 //        실패하면 오류가 나고, e.message 에 화면에 보여줄 글이 들어 있다.
 import { getApp, V } from "./firebase.js";
 import { recaptchaSiteKey } from "./firebase-config.js";
@@ -26,13 +26,17 @@ function setup() {
   return ready;
 }
 
+// 화면이 열릴 때 미리 불러 두면 첫 사진이 빨라진다.
+export const warmUp = () => setup().catch(() => {});
+
 export async function readBraille(file) {
+  const start = performance.now();
   const [data, { G, ai }] = await Promise.all([shrink(file), setup()]);
   const why = [];
   for (const model of MODELS) {
     let text;
     try {
-      const m = G.getGenerativeModel(ai, { model, generationConfig: { responseMimeType: "application/json" } }, { timeout: 40000 });
+      const m = G.getGenerativeModel(ai, { model, generationConfig: { responseMimeType: "application/json", thinkingConfig: { thinkingLevel: G.ThinkingLevel.LOW } } }, { timeout: 15000 });
       const r = await m.generateContent([PROMPT, { inlineData: { data, mimeType: "image/jpeg" } }]);
       text = r.response.text();
       const o = JSON.parse(text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1));
@@ -41,6 +45,8 @@ export async function readBraille(file) {
         cells: String(o.cells || "").slice(0, 200),
         text: String(o.text || "").slice(0, 100),
         confident: o.confident === true,
+        model,
+        seconds: Math.round((performance.now() - start) / 1000),
       };
     } catch (e) {
       console.error("AI 오류", model, e);
@@ -59,7 +65,7 @@ export async function readBraille(file) {
 // 사진을 작게 줄인다. 이때 위치 정보도 함께 지워진다.
 async function shrink(file) {
   const img = await createImageBitmap(file);
-  const k = Math.min(1, 1600 / Math.max(img.width, img.height));
+  const k = Math.min(1, 1200 / Math.max(img.width, img.height));
   const c = document.createElement("canvas");
   c.width = Math.round(img.width * k);
   c.height = Math.round(img.height * k);
