@@ -13,23 +13,27 @@
   button:disabled{opacity:.4} input{position:absolute;opacity:0;width:1px;height:1px}
   input:focus-visible+span{outline:2px solid #fff;outline-offset:4px}
   .grecaptcha-badge{visibility:hidden} small{display:block;margin-top:32px;opacity:.7} small a{color:inherit}
+  #shot{width:100%;border-radius:14px;margin:12px 0} [hidden]{display:none!important}
   #out{min-height:3em;white-space:pre-wrap;font-size:28px;text-align:center}
 </style>
 </head>
 <body>
 <main>
   <h1>TokTalk</h1>
-  <p>연결 확인 화면 5 (앱을 만들면 이 파일을 바꾸세요)</p>
+  <p>연결 확인 화면 6 (앱을 만들면 이 파일을 바꾸세요)</p>
   <ul>
     <li id="s3">Firebase: 확인 중</li>
   </ul>
   <button id="login" disabled>구글로 로그인</button>
   <label><input id="photo" type="file" accept="image/*"><span>점자 사진 읽기 시험</span></label>
   <div id="out" role="status"></div>
+  <button id="manual" hidden>직접 점 찍기</button>
+  <div id="pad" hidden><img id="shot" alt="찍은 사진"><p>사진에 보이는 점을 그대로 눌러 주세요.</p><div id="dots"></div></div>
   <small>이 사이트는 reCAPTCHA로 보호되며 Google <a href="https://policies.google.com/privacy">개인정보처리방침</a>과 <a href="https://policies.google.com/terms">서비스 약관</a>이 적용됩니다.</small>
 </main>
 <script type="module">
 import { initFirebase, isConfigured, login, logout } from "./firebase.js";
+import { dotPad } from "./dot-pad.js";
 import { readBraille, warmUp } from "./braille.js";
 const $ = (id) => document.getElementById(id);
 const say = (t) => ($("out").textContent = t);
@@ -54,18 +58,28 @@ $("login").onclick = () => {
     : "로그인 오류: " + (e.code || e.message)));
 };
 
+$("manual").onclick = () => {
+  $("manual").hidden = true;
+  $("pad").hidden = false;
+  say("");
+  dotPad($("dots"), (r) => say(`${r.cells}\n${r.text}`));
+};
 $("photo").onchange = async (ev) => {
   const file = ev.target.files[0];
   ev.target.value = "";
   if (!file) return;
+  URL.revokeObjectURL($("shot").src);
+  $("shot").src = URL.createObjectURL(file);
+  $("pad").hidden = $("manual").hidden = true;
   const t0 = Date.now();
   say("읽는 중...");
   const tick = setInterval(() => say(`읽는 중... ${Math.round((Date.now() - t0) / 1000)}초`), 1000);
   try {
     const d = await readBraille(file);
+    $("manual").hidden = d.confident;
     say(d.found ? `${d.cells}
 ${d.text}${d.confident ? "" : "?"}` : "점자를 찾지 못했어요.");
-  } catch (e) { say(e.message); }
+  } catch (e) { say(e.message); $("manual").hidden = false; }
   finally { clearInterval(tick); }
 };
 </script>
