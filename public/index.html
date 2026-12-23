@@ -79,15 +79,13 @@ pre{white-space:pre-wrap;font:inherit;font-size:14.5px;margin:12px 0 0;backgroun
 .ld{height:5px;border-radius:9px;background:#dcdad2;overflow:hidden;margin:18px 0}.ld::after{content:'';display:block;width:38%;height:100%;border-radius:9px;background:var(--deep);animation:ld 1.25s cubic-bezier(.45,.1,.55,.9) infinite}@keyframes ld{from{transform:translateX(-105%)}to{transform:translateX(270%)}}
 </style>
 <style>
-@media (min-width:900px){
-body{background:#e4e2d9}#app{max-width:1160px;box-shadow:0 0 40px #6d6a6226}nav{max-width:620px;left:14px}#gear{right:14px;top:22px}#gear svg{width:25px}
-#view{padding:26px 34px 40px}dialog{margin:auto;border-radius:10px;width:560px;max-height:calc(100dvh - 40px);padding:26px 26px 24px}
-.hm{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:46px;align-items:start}.hero{padding-bottom:10px}.hero h1{font-size:30px}.hr>h2:first-child{margin-top:4px}.st{border-bottom:0;border-top:1px solid var(--line);margin-top:14px}label.bar[for=pho]{min-height:104px;padding:18px 24px;font-size:19px}label.bar[for=pho] small{font-size:15px;margin-top:3px}label.bar[for=pho] svg{width:30px;height:30px}
-#view:has(>.ph){padding:0;display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);align-items:start}#view>.ph{margin:0;height:calc(100dvh - 93px)!important;max-height:none!important;min-height:0;position:sticky;top:0!important;box-shadow:none}#view>.ph>img{object-fit:contain}#view>.ph+.sh{margin:0;border-radius:0;padding:30px 34px 40px;min-height:calc(100dvh - 93px)}.sh h1{font-size:32px}.zm+.sh .lv{top:0}
-.mi{width:min(100%,calc((100dvh - 93px)*var(--r)))}.bx b{font-size:14px;line-height:19px;min-width:20px;padding:0 6px}.mg3{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))!important}
-#cl .gr{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
-.mm{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:40px;align-items:start}.ml{position:sticky;top:0}.ml .cv{width:min(100%,calc((100dvh - 230px)*.8));margin-inline:auto}.mr{padding-top:6px}
-.cm{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);column-gap:40px;align-items:start}.cm>.crx{grid-column:1;grid-row:1/9;margin:0}.cm>:not(.crx){grid-column:2}.cm #crc{max-height:calc(100dvh - 165px)}.cm [data-a=cread]{position:static;box-shadow:none}
+@media (min-width:600px){
+/* 원래 화면은 그대로 가운데에 두고, 위쪽 띠와 종이 배경만 화면 끝까지 이어짐 */
+body{background:var(--bg)}#app{max-width:none;margin:0;--side:max(0px,calc((100vw - 560px)/2))}
+nav{left:calc(var(--side) + 4px);right:calc(var(--side) + 4px)}#gear{right:calc(var(--side) + 8px)}
+#view{padding-left:calc(var(--side) + 18px);padding-right:calc(var(--side) + 18px)}
+.ph{border-radius:0 0 8px 8px;overflow:hidden}.ph:not(.zm){height:min(50vh,400px);max-height:none}.ph img{object-fit:contain}.ph+.sh{margin-top:0!important;border-radius:0;background:none;padding-top:20px}
+dialog{margin:auto;border-radius:10px;max-height:calc(100dvh - 40px)}
 }
 </style>
 <div id="app"><button id="gear" data-a="gear" aria-label="설정"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.100"/><path d="M10.300 3h3.400l.5 2.500 1.900.8 2.100-1.450 2.400 2.400-1.450 2.100.8 1.900 2.500.5v3.400l-2.500.5-.8 1.900 1.450 2.100-2.400 2.400-2.100-1.450-1.900.8-.5 2.500h-3.400l-.5-2.500-1.900-.8-2.100 1.450-2.400-2.400 1.450-2.100-.8-1.900-2.500-.5v-3.400l2.500-.5.8-1.900-1.450-2.100 2.400-2.400 2.100 1.450 1.900-.8z" transform="translate(12 12) scale(.88) translate(-12.200 -13.200)"/></svg></button><nav id="nav" aria-label="메뉴"></nav><div id="sheet"><main id="view"></main></div></div><label class="hap" id="hap" aria-hidden="true"><input type="checkbox" switch tabindex="-1"></label><div id="tour" role="dialog" aria-modal="true" aria-label="사용 방법" hidden><div id="thole"></div><div id="tcard" tabindex="-1" style="outline:0"></div></div><div id="op"></div><script>try{if(sessionStorage.ttop)document.getElementById("op").hidden=true}catch(e){}</script><dialog id="dlg"></dialog><div id="toast" role="status" hidden></div>
@@ -316,8 +314,8 @@ const pc=(v,m)=>(v/m*100).toFixed(2)+'%';
 function ov(){const o=$('ov');if(!o)return;back();const F=D.mode=='form',g=geo(),rh=rowH(),e=F?g.findIndex(b=>!b.a.length):-1;if(sel>=g.length)sel=-1;
  o.innerHTML=g.map((b,i)=>{const r=F?{x:W/2,y:Y0+rh*(i+.5),w:1010,h:rh-10}:{x:b.cx,y:b.cy,w:b.w+36,h:b.h+36};return`<button data-l="${i}" class="${area(r.x,r.y,r.w,r.h)>.55?'':'lt'}" aria-pressed="${i==sel}" style="left:${pc(r.x,W)};top:${pc(r.y,H)};width:${pc(r.w,W)};height:${pc(r.h,H)}" aria-label="${F?i+1+'번째 줄 ':''}${esc(b.t)}">${b.t?'':i==e?'+ 눌러서 점자 고르기':''}</button>`}).join('');
  for(const q of GD)o.insertAdjacentHTML('beforeend',`<i class="${q.v?'gx':'gy'}" style="${q.v?`left:${pc(q.at,W)};top:${pc(q.a,H)};height:${pc(q.b-q.a,H)}`:`top:${pc(q.at,H)};left:${pc(q.a,W)};width:${pc(q.b-q.a,W)}`}"></i>`);o.classList.toggle('eq',SN.s!=null||SN.g!=null);
- const q=g[sel];if(q&&q.a.length>1)o.insertAdjacentHTML('beforeend',`<button class="hd ${area(q.cx+q.w/2,q.cy,40,60)>.55?'':'lt'}" data-h="1" aria-label="간격 조절" style="left:${pc(Math.min(1045,q.cx+q.w/2+18),W)};top:${pc(q.cy,H)}"></button>`);
- if(q&&q.a.length&&!phone)o.insertAdjacentHTML('beforeend',`<button class="hz ${area(q.cx+q.w/2,q.cy+q.h/2,50,50)>.55?'':'lt'}" data-z="1" aria-label="크기 조절" style="left:${pc(Math.min(W-16,q.cx+q.w/2+18),W)};top:${pc(Math.min(H-16,q.cy+q.h/2+18),H)}"></button>`);
+ const q=g[sel],PX=($('cv').clientWidth||W)/W,HW=q?Math.max((q.w+36)/2,22/PX):0,HH=q?Math.max((q.h+36)/2,22/PX):0;if(q&&q.a.length>1)o.insertAdjacentHTML('beforeend',`<button class="hd ${area(q.cx+q.w/2,q.cy,40,60)>.55?'':'lt'}" data-h="1" aria-label="간격 조절" style="left:${pc(Math.min(W-12,q.cx+HW),W)};top:${pc(q.cy,H)}"></button>`);
+ if(q&&q.a.length&&!phone)o.insertAdjacentHTML('beforeend',`<button class="hz ${area(q.cx+q.w/2,q.cy+q.h/2,50,50)>.55?'':'lt'}" data-z="1" aria-label="크기 조절" style="left:${pc(Math.min(W-12,q.cx+HW),W)};top:${pc(Math.min(H-12,q.cy+HH),H)}"></button>`);
  $('cv').classList.toggle('hold',sel>=0&&!!g[sel].a.length)}
 const SL={form:[['s','크기',.35,1.8,.01],['g','간격',.85,2,.01],['x','가로',-1,1,.01],['y','세로',-1,1,.01]],free:[['s','크기',9,95,.5],['g','간격',.85,2.4,.01],['x','가로',0,W,1],['y','세로',0,H,1]]};
 const cur=()=>D.mode=='form'?fm(sel):D.free[sel];
@@ -529,7 +527,7 @@ document.addEventListener('click',async e=>{if(e.target==$('dlg'))return $('dlg'
  else if(a=='emb'){D.emb=true;save();draw()}else if(a=='cbg'||a=='cdt')colr(a=='cbg'?'bgc':'dotc');else if(a=='cok'){CP=null;save();$('dlg').close()}
  else if(a=='img')out();else if(a=='dl'){try{await dl.save({filename:'TokTalk 메시지.png',data:await blob});toast('저장했어요')}catch(x){toast('그림을 길게 눌러 저장해 보세요')}}
  else if(a=='reset'){if(!sure(b,d))return;const{qz,qw,snap,pics,wish,shots,tour,demo,uid}=D;D=Object.assign(blank(),{qz,qw,snap,pics,wish,shots,tour,demo,uid});G={v:'home'};bgOff();MG=false;MS.clear();sel=-1;save();draw(1);toast('모두 지웠어요')}});
-$('dlg').addEventListener('close',()=>{if(CP){D[CP.k]=CP.old;D.photo=CP.ph;D.emb=CP.em;CP=null}D.free=D.free.filter(o=>o.w.length);if(sel>=D.free.length&&D.mode=='free')sel=-1;save();document.body.append($('toast'));draw()});
+$('dlg').addEventListener('close',()=>{if(CP){D[CP.k]=CP.old;D.photo=CP.ph;D.emb=CP.em;CP=null}D.free=D.free.filter(o=>o.w.length);if(sel>=D.free.length&&D.mode=='free')sel=-1;save();document.body.append($('toast'));draw();if(tab=='msg'&&sel>=0)document.querySelector(`#ov [data-l="${sel}"]`)?.scrollIntoView({block:'center'})});
 document.addEventListener('input',e=>{const t=e.target;if(t.id=='cq'){CQ=t.value;$('cl').innerHTML=colList();return}if(t.id=='pq'){PQ=t.value;$('pl').innerHTML=pickList();return}if(t.dataset.cr){CR[t.dataset.cr]=+t.value;cropBox();return}if(t.id=='fad'){D.fade=+t.value;$('fv').textContent=t.value+'%';paintMsg();return}if(t.dataset.c){CP.v[+t.dataset.c]=+t.value/(t.dataset.c=='0'?1:100);return cset()}if(t.id=='hx'){if(/^#?[0-9a-f]{6}$/i.test(t.value.trim())){CP.v=hsv('#'+t.value.trim().replace('#','').toLowerCase());cset(1)}return}if(t.id=='nd')G.need=t.value;if(t.id=='lab')G.label=t.value;if(t.id=='ws')$('wp').innerHTML=cells(enc(t.value));if(t.id=='plc'){const r=D.err[G.ri];r.place=t.value;save();$('req').textContent=req(r)}});
 // 색 고르기: 사진을 누르거나, 막대를 움직이거나, 색 번호를 적음
 function cset(typed){const c=unhsv(...CP.v),[h,s,v]=CP.v;D[CP.k]=c;if(CP.k=='bgc')D.photo=false;$('sw').style.background=c;if(!typed)$('hx').value=c;const T=[...document.querySelectorAll('[data-c]')];T.forEach((r,i)=>{if(r!=document.activeElement||typed)r.value=i?CP.v[i]*100:h});
@@ -594,7 +592,7 @@ function tourGo(i){if(i>=TOUR.length)return tourEnd();TS=i;const[t,q,h,p]=TOUR[i
  $('tcard').innerHTML=`<small>${i+1} / ${TOUR.length}</small><h1>${h}</h1><p>${p}</p><div class="row">${i<TOUR.length-1?'<button class="sub" data-a="tskip">건너뛰기</button>':''}<button class="k" data-a="tnext">${i<TOUR.length-1?'다음':'시작하기'}</button></div>`;tourPos();$('tcard').focus({preventScroll:true});requestAnimationFrame(tourPos);for(const t of[120,320,700])setTimeout(tourPos,t);document.fonts?.ready.then(tourPos)}
 function tourPos(){if(TS<0)return;const e=document.querySelector(TOUR[TS][1]),c=$('tcard'),H=innerHeight,r=e?e.getBoundingClientRect():{left:20,top:80,width:0,height:0},o=$('thole').style,p=6;o.left=r.left-p+'px';o.top=r.top-p+'px';o.width=r.width+2*p+'px';o.height=r.height+2*p+'px';
  const h=c.offsetHeight,mid=(H-h)/2;let y=TOUR[TS][4]?Math.max(mid,(H-h)*.66):mid;const lo=r.top+r.height+p+14;if(!TOUR[TS][4]&&r.width&&y<lo&&y+h>r.top-p-14){const cx=innerWidth/2,cw=c.offsetWidth/2;if(r.left<cx+cw&&r.left+r.width>cx-cw)y=lo}if(y+h>H-14)y=Math.max(14,H-h-14);c.style.top=y+'px'}
-addEventListener('resize',tourPos);
+addEventListener('resize',()=>{tourPos();ov()});
 // 오프닝: 이름을 보여 주고 서서히 사라진 뒤, 처음 쓰는 사람에게는 사용 방법을 안내
 $('op').innerHTML=`<span class="opb" role="img" aria-label="톡톡">${cells(enc('톡톡'))}</span><span class="opk" aria-hidden="true">톡톡</span>`;let OP=0;const opOff=fast=>{const o=$('op');if(!o||OP)return;OP=1;o.style.opacity=0;setTimeout(()=>{o.remove();if(!D.tour&&!fast)tourGo(0)},fast?0:750)};
 let seen=0;try{seen=sessionStorage.ttop;sessionStorage.ttop=1}catch(e){}if(seen){OP=1;$('op').remove();if(!D.tour)setTimeout(()=>tourGo(0))}else{setTimeout(opOff,1700);$('op').addEventListener('click',()=>opOff())}
