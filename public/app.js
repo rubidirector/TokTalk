@@ -69,11 +69,11 @@ const SITE=[['시각장애인편의시설지원센터','문의·신고 게시판
 const BASE=[['나','대명사'],['너','대명사'],['내','대명사'],['은','조사'],['는','조사'],['이','조사'],['가','조사'],['을','조사'],['를','조사'],['의','조사'],['에게','조사'],['도','조사'],['같은','형용사']];
 // 처음 열면 보이는 화면: 모아 둔 단어와, 레이스 위에 점자를 놓은 메시지
 const DEMO=['사랑해','보고싶어','서울여대','대학교','학생','등교','종강','위','아래','엘리베이터','여자 화장실','남자 화장실','1','2','3','4','5','6','7','열림','닫힘','추가','집','가고싶다','서울여자대학교'];
-const LAY=[['서울여대',360,275,26],['사랑해',637,441,26],['집',396,663,25],['가고싶다',711,853,26],['집 사랑해',455,1061,24.5]];
-const blank=()=>({v2:1,dm:2,col:[...DEMO.map(t=>({t,k:'단어'})),...BASE.map(([t,k])=>({t,k,b:1}))],err:[],dex:[],wish:2,lines:Array.from({length:10},()=>[]),fmt:[],free:LAY.map(([t,x,y,s])=>({w:t.split(' ').map(t=>({t,k:'단어'})),x,y,s,g:1})),mode:'free',n:5,photo:true,bgc:'#eceae4',dotc:'#f4f2ec',ko:true,fade:28,emb:true});
+const LAY=[['서울여대', 360, 274, 21.6], ['사랑해', 637, 440, 21.7], ['집', 396, 662, 20.6], ['가고싶다', 711, 852, 20.5], ['집 사랑해', 455, 1060, 21.6]];
+const blank=()=>({v2:1,dm:3,col:[...DEMO.map(t=>({t,k:'단어'})),...BASE.map(([t,k])=>({t,k,b:1}))],err:[],dex:[],wish:2,lines:Array.from({length:10},()=>[]),fmt:[],free:LAY.map(([t,x,y,s])=>({w:t.split(' ').map(t=>({t,k:'단어'})),x,y,s,g:1})),mode:'free',n:5,photo:true,bgc:'#eceae4',dotc:'#f4f2ec',ko:true,fade:35,emb:true});
 let D=blank(),tab='find',G={v:'home'},F='전체',PF='전체',row=0,IMG=null,ED={},tm=0,blob=null;
 const photoOn=src=>{const m=new Image;m.onload=()=>{IMG=m;if(tab=='msg'&&!$('dlg').open)draw()};m.src=src};
-try{let o=JSON.parse(localStorage.getItem('jeomtok2')||'null');if(o&&o.dm!=2){localStorage.setItem('jeomtok2-old',JSON.stringify(o));localStorage.removeItem('jeomtok-bg');o=o.uid?{uid:o.uid,at:Date.now(),tour:o.tour}:null}if(o)D=Object.assign(D,o)}catch(e){}
+try{let o=JSON.parse(localStorage.getItem('jeomtok2')||'null');if(o&&o.dm!=3){localStorage.setItem('jeomtok2-old',JSON.stringify(o));localStorage.removeItem('jeomtok-bg');o=o.uid?{uid:o.uid,at:Date.now(),tour:o.tour}:null}if(o)D=Object.assign(D,o)}catch(e){}
 {let b=null;try{b=localStorage.getItem('jeomtok-bg')}catch(e){}photoOn(b||'./lace.jpg')}
 D.err=D.err.filter(x=>x.c);while(D.lines.length<10)D.lines.push([]);if(D.bgc=='#f5f2e9')D.bgc='#eceae4';if(D.dotc=='#f3ecdc')D.dotc='#f4f2ec';if(D.qz&&!D.qw)D.qw=D.qz;if(D.soft)D.fade=50;delete D.soft;delete D.book;let sel=-1,CP=null;const save=()=>{D.at=Date.now();keepLocal();upSoon()};
 // AI와 로그인은 cloud.js가 준비되면 이어진다. 그 전에도 앱은 바로 쓸 수 있다
@@ -91,7 +91,7 @@ const away=()=>{if(!D.uid)return;const id=D.uid;try{localStorage.setItem('jeomto
 const unstash=id=>{try{const s=JSON.parse(localStorage.getItem('jeomtok2@'+id)||'null'),b=localStorage.getItem('jeomtok-bg@'+id);localStorage.removeItem('jeomtok2@'+id);if(b){localStorage.removeItem('jeomtok-bg@'+id);localStorage.setItem('jeomtok-bg',b);photoOn(b)}return s}catch(e){return null}};
 // 완전히 처음 상태로: 이 브라우저에 남은 기록을 치우고 오프닝부터 다시 연다
 let OUT=false;const fresh=()=>{OUT=true;clearTimeout(UT);away();try{['jeomtok2','jeomtok','jeomtok-bg'].forEach(k=>localStorage.removeItem(k));sessionStorage.removeItem('ttop')}catch(e){}location.replace('/')};
-window.ttUser=async u=>{if(OUT)return;US=null;if(!u){await ready;if(D.uid)return fresh();if($('dlg').open&&$('glogin'))setView();return}await ready;if(D.uid&&D.uid!=u.uid)away();try{let o=JSON.parse(await TT.load()||'null');if(o&&o.dm!=2)o=null;if(D.uid!=u.uid){const s=unstash(u.uid);if(s&&s.dm==2&&(!o||(s.at||0)>(o.at||0)))o=s}
+window.ttUser=async u=>{if(OUT)return;US=null;if(!u){await ready;if(D.uid)return fresh();if($('dlg').open&&$('glogin'))setView();return}await ready;if(D.uid&&D.uid!=u.uid)away();try{let o=JSON.parse(await TT.load()||'null');if(o&&o.dm!=3)o=null;if(D.uid!=u.uid){const s=unstash(u.uid);if(s&&s.dm==3&&(!o||(s.at||0)>(o.at||0)))o=s}
   if(o&&D.uid==u.uid){if((o.at||0)>(D.at||0))D=Object.assign(blank(),o)}
   else if(o){const L=D;D=Object.assign(blank(),o);D.col=join(L.col.filter(x=>!x.b&&!DEMO.includes(x.t)),D.col,x=>x.t);D.err=join(D.err,L.err,ek);D.dex=join(L.dex,D.dex,x=>x.t+'|'+x.p).slice(0,40);D.wish+=Math.max(0,L.wish-2);if(L.free.length&&JSON.stringify(L.free)!=JSON.stringify(blank().free))for(const q of['free','bgc','dotc','emb','ko'])D[q]=L[q];D.tour=1}
   D.uid=u.uid;US=u;keepLocal();if(!o||(o.at||0)<=(D.at||0))upSoon();sel=-1;if(!$('dlg').open&&G.v=='home'&&TS<0)draw();if($('dlg').open&&$('glogin')){setView();toast('로그인했어요')}
@@ -502,7 +502,7 @@ document.fonts?.load?.('700 40px "Gowun Batang"','점자서울여대사랑해집
 if(D.mode!='free'){if(!D.free.length){D.mode='form';geo().forEach((b,i)=>{if(b.a.length)D.free.push({w:D.lines[i].map(p=>({...p})),x:b.cx,y:b.cy,s:b.s,g:b.g})})}D.mode='free';save()}
 const setView=()=>{$('dlg').classList.add('mid');dlg(`<h1 tabindex="-1" autofocus style="outline:0">설정</h1><h2>Google 로그인</h2><div class="card" id="glogin" style="margin-top:0"><b>${US?esc(US.email||'로그인했어요'):'로그인하지 않았어요'}</b><p class="mu">${US?'모은 점자가 저장돼요. 다른 기기에서 로그인해도 그대로 볼 수 있어요.':'로그인 없이도 바로 쓸 수 있어요. 다만 브라우저 기록을 지우면 모은 점자가 사라질 수 있어요. 로그인하면 안전하게 저장되고, 다른 기기에서도 볼 수 있어요.'}</p><button class="${US?'sub':'k'}" style="width:100%;margin-top:14px" data-a="glog">${US?'로그아웃':'Google로 로그인'}</button></div><h2>도움말</h2><button class="wt" style="margin-top:0" data-a="tour"><span>사용 방법 다시 보기</span>${GO}</button><p class="mu" style="margin-top:20px;font-size:13px">이 사이트는 reCAPTCHA로 보호되며 Google <a href="https://policies.google.com/privacy" style="color:inherit">개인정보처리방침</a>과 <a href="https://policies.google.com/terms" style="color:inherit">서비스 약관</a>이 적용됩니다.</p>${X}`)};
 // 사용 방법: 실제 화면 위에서 한 곳씩 밝혀서 안내
-const TOUR=[['find','.hero label.bar','점자를 찍어요','표지판이나 캔의 점자를 찍으면 무슨 말인지 읽어 줘요. 틀렸거나 정보가 부족하면 신고하고 소원 점자를 받아요.'],
+const TOUR=[['find','.hero label.bar','점자를 찍으면','표지판이나 캔의 점자가 무슨 말인지 읽어 줘요. 틀렸거나 정보가 부족하면 신고하고 소원 점자를 받아요.'],
  ['find','#view .wt','하루에 한 번 퀴즈','퀴즈를 맞히고 같은 날 점자도 하나 찍으면, 원하는 단어로 만들 수 있는 소원 점자를 1장 드려요.'],
  ['col','#view .chips','모은 점자는 수집함에','종류별로 나눠 보고 검색할 수 있어요. 점자를 꾹 누르면 별표가 붙어요.'],
  ['msg','#cv','점자로 메시지 만들기','모은 점자를 놓고 손가락으로 옮겨요. 배경을 고르고 이미지로 저장하면 완성이에요.',1],
