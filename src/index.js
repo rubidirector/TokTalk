@@ -68,10 +68,11 @@ async function readBraille(request, env, url) {
 }
 
 // 앞에서부터 차례로 시도한다. 무료 횟수가 끝났거나 쓸 수 없는 모델이면 다음 모델로 넘어간다.
-const MODELS = ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"];
+const MODELS = ["gemini-4-hydrogen", "gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"];
 
 async function askGemini(env, type, data) {
   let error = "AI가 응답하지 않았어요. 잠시 후 다시 찍어 주세요.";
+  const codes = [];
   for (const model of MODELS) {
     const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
       method: "POST",
@@ -89,10 +90,12 @@ async function askGemini(env, type, data) {
     }
     const why = await r.text();
     console.error("Gemini 오류", model, r.status);
+    codes.push(r.status);
+    if (/location is not supported/i.test(why)) return { ok: false, error: "서버 위치 때문에 구글이 막았어요. (위치 오류)" };
     if (r.status === 401 || /API_KEY_INVALID|API key not valid/i.test(why)) return { ok: false, error: "AI 키가 맞지 않아요. 키를 다시 확인해 주세요." };
     if (r.status === 429) error = "오늘 쓸 수 있는 횟수를 다 썼거나 너무 빨라요. 잠시 후 다시 찍어 주세요.";
   }
-  return { ok: false, error };
+  return { ok: false, error: `${error} (${codes.join(", ") || "빈 응답"})` };
 }
 
 function toBase64(bytes) {
