@@ -11,7 +11,7 @@
   "vars": {
     "AI_MODEL": "claude-sonnet-5-6",
     // Firebase 프로젝트 ID (비밀 아님)
-    "FIREBASE_PROJECT_ID": "",
+    "FIREBASE_PROJECT_ID": "toktalk-90238",
     // "true"로 바꾸면 로그인한 사람만 사진 읽기를 쓸 수 있다.
     "REQUIRE_LOGIN": "false"
   }
