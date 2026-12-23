@@ -16,6 +16,9 @@ const json = (data, status = 200) =>
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+        if (/^\/__\/(auth|firebase)\//.test(url.pathname)) {
+      return fetch(new Request("https://toktalk-90238.firebaseapp.com" + url.pathname + url.search, request));
+    }
     if (url.pathname === "/api/health") {
       return json({ ok: true, aiKey: Boolean(env.AI_API_KEY), firebase: Boolean(env.FIREBASE_PROJECT_ID) });
     }
